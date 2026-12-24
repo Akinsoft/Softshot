@@ -52,7 +52,7 @@ export class ClipSourceResolver {
     this.gameLibrary = gameLibrary;
     const game = windows.find((window) => {
       const executablePath = this.processesBySourceId.get(window.id)?.executablePath ?? null;
-      return executablePath !== null && gameLibrary.isGame(executablePath);
+      return executablePath !== null && gameLibrary.isGameWindow(executablePath, window.name);
     });
     return game ? windowClipSource(game) : null;
   }

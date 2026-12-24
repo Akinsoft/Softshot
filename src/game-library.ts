@@ -8,6 +8,9 @@ const steamLibraryGamesFolder = `${path.win32.sep}steamapps${path.win32.sep}comm
 const epicManifestsFolder = ["Epic", "EpicGamesLauncher", "Data", "Manifests"] as const;
 const epicManifestExtension = ".item";
 const epicGamesCategory = "games";
+const antiCheatNamePattern = /anti[\s_-]?cheat|battleye/iu;
+const antiCheatExecutablePattern = /^start_protected_game$|_(?:be|eac)$/iu;
+const launcherTitlePattern = /\blauncher$/iu;
 
 export class GameLibrary {
   static async load(): Promise<GameLibrary> {
@@ -23,12 +26,24 @@ export class GameLibrary {
     private readonly gameFolders: readonly string[]
   ) {}
 
-  isGame(executablePath: string): boolean {
+  private isGame(executablePath: string): boolean {
     const key = pathKey(executablePath);
     return this.recognizedGamePaths.has(key)
       || key.includes(steamLibraryGamesFolder)
       || this.gameFolders.some((folder) => key.startsWith(folder));
   }
+
+  isGameWindow(executablePath: string, title: string): boolean {
+    return this.isGame(executablePath) && !isLauncherWindow(executablePath, title);
+  }
+}
+
+function isLauncherWindow(executablePath: string, title: string): boolean {
+  const executableName = path.win32.parse(executablePath).name;
+  return antiCheatNamePattern.test(executableName)
+    || antiCheatExecutablePattern.test(executableName)
+    || antiCheatNamePattern.test(title)
+    || launcherTitlePattern.test(title.trim());
 }
 
 async function epicInstallFolders(): Promise<string[]> {
