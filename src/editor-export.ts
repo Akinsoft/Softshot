@@ -37,8 +37,7 @@ const bufferedOutputChunkBytes = 4_194_304;
 const halfTurnDegrees = 180;
 const keyframeIntervalSeconds = 2;
 const minimumSampleDurationSeconds = 1e-6;
-const preferredHardwareAcceleration = "prefer-hardware";
-const hardwareThenAnyAcceleration = [preferredHardwareAcceleration, "no-preference"] as const;
+const hardwareThenAnyAcceleration = ["prefer-hardware", "no-preference"] as const;
 const videoEncoderAccelerations: Record<ExportVideoCodec, readonly HardwareAcceleration[]> = {
   av1: hardwareThenAnyAcceleration,
   avc: hardwareThenAnyAcceleration,
@@ -502,7 +501,7 @@ async function encodeVideoRanges(
 ): Promise<void> {
   let outputOffset = 0;
   for (const trimRange of trimRanges) {
-    const sink = new VideoSampleSink(inputTrack, { hardwareAcceleration: preferredHardwareAcceleration });
+    const sink = new VideoSampleSink(inputTrack);
     let isFirstSample = true;
     for await (const sample of sink.samples(trimRange.start, trimRange.end)) {
       signal?.throwIfAborted();
