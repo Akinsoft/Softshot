@@ -443,7 +443,7 @@ export class ClipsService {
     ipcMain.handle("clips:recorder-failed", (event, message: unknown): void => {
       const session = this.sessionForSender(event);
       this.closeSession();
-      this.setStatus("error", session.sourceName, nonEmptyMessage(message, "The clip audio recorder failed."));
+      this.failCapture(session.sourceName, nonEmptyMessage(message, "The clip audio recorder failed."));
     });
 
     ipcMain.handle("clips:audio-snapshot-ready", async (event, requestId: unknown, recordingId: unknown): Promise<void> => {
