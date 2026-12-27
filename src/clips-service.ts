@@ -10,7 +10,6 @@ import { muxClip } from "./clip-muxer";
 import {
   clipSourceName,
   ClipSourceResolver,
-  primaryScreenSource,
   type ResolvedClipSource,
   windowHandle
 } from "./clip-sources";
@@ -267,7 +266,6 @@ export class ClipsService {
     }
 
     return {
-      audioCaptureSource: settings.systemAudioEnabled ? await primaryScreenSource() : null,
       bitrate: videoBitrate(size.width, size.height, clips.fps),
       encoder: this.encoder,
       ffmpegPath,
@@ -276,6 +274,7 @@ export class ClipsService {
       preloadScriptPath: this.host.preloadScriptPath(),
       settings: clips,
       source: resolvedSource,
+      systemAudioEnabled: settings.systemAudioEnabled,
       target,
       width: size.width
     };
@@ -535,10 +534,6 @@ export class ClipsService {
 
   currentStatus(): ClipsStatus {
     return { ...this.status };
-  }
-
-  displayMediaSource(webContentsId: number): Electron.DesktopCapturerSource | null {
-    return this.session?.displayMediaSource(webContentsId) ?? null;
   }
 
   isBusy(): boolean {

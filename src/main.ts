@@ -776,7 +776,9 @@ class SoftshotApp {
     this.displayMediaDisplayIdsByWebContents.set(event.sender.id, displayId);
   }
 
-  private displayMediaRequestWebContentsId(request: Electron.DisplayMediaRequestHandlerHandlerRequest): number {
+  private async displayMediaVideo(
+    request: Electron.DisplayMediaRequestHandlerHandlerRequest
+  ): Promise<NonNullable<Electron.Streams["video"]>> {
     if (!request.videoRequested) {
       throw new Error("Softshot display capture requires a video stream.");
     }
@@ -790,16 +792,11 @@ class SoftshotApp {
       throw new Error("Softshot could not identify the display capture window.");
     }
 
-    return requestWebContents.id;
-  }
-
-  private async displayMediaSource(webContentsId: number): Promise<Electron.DesktopCapturerSource> {
-    const clipSource = this.clips.displayMediaSource(webContentsId);
-    if (clipSource) {
-      return clipSource;
+    if (this.clips.isRecorderWindow(BrowserWindow.fromWebContents(requestWebContents))) {
+      return request.frame;
     }
 
-    const displayId = this.displayMediaDisplayIdsByWebContents.get(webContentsId);
+    const displayId = this.displayMediaDisplayIdsByWebContents.get(requestWebContents.id);
     if (typeof displayId !== "number") {
       throw new TypeError("Softshot received an unexpected display capture request.");
     }
@@ -812,8 +809,7 @@ class SoftshotApp {
     callback: (streams: Electron.Streams) => void
   ): Promise<void> {
     try {
-      const source = await this.displayMediaSource(this.displayMediaRequestWebContentsId(request));
-      const streams: Electron.Streams = { video: source };
+      const streams: Electron.Streams = { video: await this.displayMediaVideo(request) };
       if (request.audioRequested) {
         streams.audio = this.systemAudioLoopbackDevice as Electron.Streams["audio"];
       }

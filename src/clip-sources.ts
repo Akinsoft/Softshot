@@ -92,21 +92,6 @@ export class ClipSourceResolver {
   }
 }
 
-export async function primaryScreenSource(): Promise<Electron.DesktopCapturerSource> {
-  const primaryDisplayId = String(screen.getPrimaryDisplay().id);
-  const sources = await desktopCapturer.getSources({
-    fetchWindowIcons: false,
-    thumbnailSize: emptyThumbnailSize,
-    types: ["screen"]
-  });
-  const source = sources.find((candidate) => candidate.display_id === primaryDisplayId);
-  if (!source) {
-    throw new Error("Could not find the primary monitor for desktop audio.");
-  }
-
-  return source;
-}
-
 export function clipSourceName(source: ClipSource): string {
   if (source.kind === "window") {
     return source.title;

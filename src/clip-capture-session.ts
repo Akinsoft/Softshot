@@ -29,7 +29,6 @@ const thumbnailSeekFromEndSeconds = "-1";
 const ffmpegLogContextPattern = /^\[[^\]]*\]\s*/u;
 
 export interface ClipCaptureSessionOptions {
-  audioCaptureSource: Electron.DesktopCapturerSource | null;
   bitrate: number;
   encoder: ClipVideoEncoder;
   ffmpegPath: string;
@@ -38,6 +37,7 @@ export interface ClipCaptureSessionOptions {
   preloadScriptPath: string;
   settings: ClipSettings;
   source: ResolvedClipSource;
+  systemAudioEnabled: boolean;
   target: ClipCaptureTarget;
   width: number;
 }
@@ -177,10 +177,6 @@ export class ClipCaptureSession {
     return this.options.source.name;
   }
 
-  displayMediaSource(webContentsId: number): Electron.DesktopCapturerSource | null {
-    return this.recorder?.webContents.id === webContentsId ? this.options.audioCaptureSource : null;
-  }
-
   isRecorderWindow(window: BrowserWindow | null): boolean {
     return window !== null && window === this.recorder;
   }
@@ -189,7 +185,7 @@ export class ClipCaptureSession {
     return {
       durationSeconds: this.options.settings.durationSeconds,
       microphoneDeviceId: this.options.microphoneDeviceId,
-      systemAudioEnabled: this.options.audioCaptureSource !== null
+      systemAudioEnabled: this.options.systemAudioEnabled
     };
   }
 
@@ -250,7 +246,7 @@ export class ClipCaptureSession {
   }
 
   hasAudio(): boolean {
-    return this.options.audioCaptureSource !== null || this.options.microphoneDeviceId !== null;
+    return this.options.systemAudioEnabled || this.options.microphoneDeviceId !== null;
   }
 
   stop(): void {
